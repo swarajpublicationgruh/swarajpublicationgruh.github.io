@@ -1,40 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{db}/documents {
-    function owner() {
-      return request.auth != null && request.auth.token.email == 'OWNER_EMAIL';
-    }
-    function valid(c, cls) {
-      return c.on && string(c.c) == cls && request.auth.uid in c.d;
-    }
-    function hasCode(cls) {
-      return request.auth != null && valid(
-        get(/databases/$(db)/documents/codes/$(get(/databases/$(db)/documents/access/$(request.auth.uid + '_' + cls)).data.k)).data, cls);
-    }
+  match /databases/{database}/documents {
     match /{document=**} {
-      allow read, write: if owner();
-    }
-    match /meta/{id} {
-      allow get: if true;
-    }
-    match /img/{id} {
-      allow get: if true;
-    }
-    match /papers/{id} {
-      allow get: if id == '1_kts_24' || hasCode(id.split('_')[0]);
-    }
-    match /codes/{k} {
-      allow get: if request.auth != null;
-      allow update: if request.auth != null && resource.data.on
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d'])
-        && !(request.auth.uid in resource.data.d)
-        && request.resource.data.d == resource.data.d.concat([request.auth.uid])
-        && request.resource.data.d.size() <= resource.data.m;
-    }
-    match /access/{id} {
-      allow create, update: if request.auth != null
-        && id.matches(request.auth.uid + '_[12]')
-        && request.resource.data.keys().hasOnly(['k']) && request.resource.data.k is string;
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == 'OWNER_EMAIL';
     }
   }
 }

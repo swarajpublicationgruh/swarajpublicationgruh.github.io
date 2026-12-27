@@ -2,7 +2,7 @@
 // papers/{इयत्ता_परीक्षा_पेपर} = {qs:[...]}, meta/index = प्रश्नसंख्या, img/{id} = {d: चित्र}
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,runTransaction,connectFirestoreEmulator} from 'firebase/firestore/lite';
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,deleteField,updateDoc,runTransaction,connectFirestoreEmulator} from 'firebase/firestore/lite';
 let db,au;
 const cnt=(qs,subs)=>Object.fromEntries(subs.map(s=>[s,qs.filter(x=>x.s==s).length]));
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -19,4 +19,5 @@ async putImage(d,id=newId()){await setDoc(doc(db,'img',id),{d});return id},
 delImage:id=>deleteDoc(doc(db,'img',id)),
 save:(pid,subs,q,max)=>change(pid,subs,qs=>{const i=qs.findIndex(x=>x.id==q.id);if(i>=0)qs[i]=q;else{if(qs.filter(x=>x.s==q.s).length>=max)throw{code:'full'};qs.push(q)}return qs}),
 remove:(pid,subs,id)=>change(pid,subs,qs=>qs.filter(x=>x.id!=id)),
-async importPaper(pid,subs,j){for(const [id,d] of Object.entries(j.img))await setDoc(doc(db,'img',id),{d});return change(pid,subs,old=>{if(old.length)throw{code:'exists'};return j.qs})}};
+async dropPaper(pid){await updateDoc(doc(db,'meta','index'),{['v.'+pid]:deleteField()});await deleteDoc(doc(db,'papers',pid))},
+async importPaper(pid,subs,j){await Promise.all(Object.entries(j.img).map(([id,d])=>setDoc(doc(db,'img',id),{d})));return change(pid,subs,old=>{if(old.length)throw{code:'exists'};return j.qs})}};

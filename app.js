@@ -14,7 +14,8 @@ const norm=a=>[...a].filter(x=>Array.isArray(x.o)).sort((x,y)=>x.t-y.t||(x.id<y.
 const qs=(c,e,p,s)=>(PAP[pid(c,e,p)]||[]).filter(x=>x.s==s);
 const num=(c,e,p,s)=>{const v=INDEX[pid(c,e,p)]||{};return s?v[s]||0:Object.values(v).reduce((a,b)=>a+b,0)};
 const plist=(c,e)=>Object.keys(INDEX).map(k=>k.split('_')).filter(([a,b,p])=>a==c&&b==e&&num(a,b,p)).map(x=>+x[2]).sort((a,b)=>a-b);
-const full=(c,e,p)=>Object.keys(EX[e].s).flatMap(s=>qs(c,e,p,s));
+// प्रत्येक वेळी प्रश्नांचा क्रम वेगळा (विषय एकत्रच राहतात)
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const papers=()=>plist(S.c,S.e);
 // साठवलेला क्रमांक काहीही असो, दिसणारा क्रमांक सलग 1, 2, 3...
 const no=p=>{const a=papers(),i=a.indexOf(+p);return i<0?a.length+1:i+1};
@@ -156,7 +157,7 @@ async imp(){if(busy)return;busy=true;const {c,e}=S,w=wait();let n=0;const show=m
 img(v){slot=v;$('file').value='';$('file').click()},
 noimg(v){if(v=='q')S.f.qi=null;else S.f.oi[v]=null;draw()},
 add(v){if(S.s!=v||S.f.id)S.f=blank();S.s=v;go('edit')},
-solve(v){const q=v=='all'?full(S.c,S.e,S.p):qs(S.c,S.e,S.p,v);if(!q.length)return;S.z={k:v,n:v=='all'?'पूर्ण पेपर':EX[S.e].s[v][0],qs:q,i:0,an:q.map(()=>null)};go('quiz')},
+solve(v){const q=(v=='all'?subs():[v]).flatMap(k=>mix(qs(S.c,S.e,S.p,k)));if(!q.length)return;S.z={k:v,n:v=='all'?'पूर्ण पेपर':EX[S.e].s[v][0],qs:q,i:0,an:q.map(()=>null)};go('quiz')},
 ans(v){const z=S.z;if(z.an[z.i]!=null)return;z.an[z.i]=+v;const ok=z.an[z.i]==z.qs[z.i].a;draw();$('nq').focus({preventScroll:true});app.querySelector('.fb').classList.add('new');sound(ok);if(ok)party()},
 mv(v){calm();S.z.i=+v;draw();app.querySelector('.quiz').scrollIntoView({block:'start'})},
 end(){calm();const k=S.z.an.filter(a=>a==null).length;if(!k)return finish();conf('पेपर संपवायचा का?',`${k} प्रश्नांची उत्तरे दिलेली नाहीत.`,'संपवा',finish)},

@@ -128,7 +128,7 @@ async function poster({name,r,m,sub,c}){
  txt('स्वराज प्रकाशनगृह, कोल्हापूर',W/2,322,48,'#fff',{f:M});
  txt('अभिनंदन!',W/2,474,136,'#ffd21f',{k:X,l:22});
  g.fillStyle='#ffd21f';g.beginPath();g.roundRect(60,570,960,150,34);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(70,580,940,130,28);g.fill();
- txt(name,W/2,650,84,'#0b3f94',{w:880});
+ txt(name,W/2,650,84,'#0a7d38',{w:880});
  if(boy)g.drawImage(boy,14,735,500,500);
  const star=(x,y,z,f)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?z*.45:z;g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.closePath();g.fillStyle=f;g.fill();g.strokeStyle=X;g.lineWidth=5;g.lineJoin='round';g.stroke()};
  const st=p>=.8?3:p>=.5?2:1;[[620,812,50],[770,782,64],[920,812,50]].forEach(([x,y,z],i)=>star(x,y,z,i<st?'#ffd21f':'#ffffff55'));

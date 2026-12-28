@@ -9,8 +9,8 @@ let db,au;
 const cnt=(qs,subs)=>Object.fromEntries(subs.map(s=>[s,qs.filter(x=>x.s==s).length]));
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function change(pid,subs,fn){return runTransaction(db,async tx=>{const r=doc(db,'papers',pid),s=await tx.get(r),qs=fn(s.exists()?s.data().qs:[]);tx.set(r,{qs});tx.set(doc(db,'meta','index'),{v:{[pid]:cnt(qs,subs)}},{merge:true});return qs})}
-// शिक्षक कोड शाळेच्या नावासोबत साठवतो ("शाळा [शिक्षक 51]"), म्हणून firestore.rules बदलावे लागत नाहीत
-const split=v=>{const m=/^(.*) \[शिक्षक (\d{1,4})\]$/.exec(v.sc||'');return m?{...v,sc:m[1],tc:m[2]}:v},join=({tc,...v})=>tc?{...v,sc:`${v.sc} [शिक्षक ${tc}]`}:v;
+// शिक्षक कोड शाळेच्या नावासोबत साठवतो ("शाळा [शिक्षक Bhong 25]"), म्हणून firestore.rules बदलावे लागत नाहीत
+const split=v=>{const m=/^(.*) \[शिक्षक ([^\[\]]{1,20})\]$/.exec(v.sc||'');return m?{...v,sc:m[1],tc:m[2]}:v},join=({tc,...v})=>tc?{...v,sc:`${v.sc} [शिक्षक ${tc}]`}:v;
 const row=d=>{const v=split(d.data());return{...v,id:d.id,t:v.t?.toMillis?.()||0}},rows=async q=>(await getDocs(q)).docs.map(row);
 window.Store={newId,
 init(cfg){const a=initializeApp(cfg);db=getFirestore(a);au=initializeAuth(a,{persistence:[browserLocalPersistence,inMemoryPersistence]});

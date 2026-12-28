@@ -161,8 +161,9 @@ async function poster({name,r,m,sub,c}){
  return new Promise((y,n)=>cv.toBlob(b=>b?y(b):n(),'image/jpeg',.9))}
 
 const brand=()=>S.view=='home'?'':'<div class="brand"><div class="logo"></div>स्वराज प्रकाशनगृह</div>';
-const wait=()=>READY.filter(x=>x.c==S.c&&x.e==S.e&&!num(x.c,x.e,x.p));
-const ready_=()=>{const w=owner&&ready?wait():[];return w.length?`<div class="sheet row sp"><div><h3>तयार पेपर: ${w.length}</h3><p class="mut">${esc(w[0].n)}${w.length>1?' ते '+esc(w.at(-1).n.split(' ').at(-1)):''}</p></div><button class="go" id="im-all" data-a="imp" ${busy?'disabled':''}>${busy?'टाकत आहे…':w.length>1?'सर्व पेपर टाका':'पेपर टाका'}</button></div>`:''};
+// add: आधीच टाकलेल्या पेपरमध्ये भर घालायचे प्रश्न (t: भर घातल्यावरची संख्या)
+const wait=()=>READY.filter(x=>x.c==S.c&&x.e==S.e&&(x.add?num(x.c,x.e,x.p)&&num(x.c,x.e,x.p)<x.t:!num(x.c,x.e,x.p)));
+const ready_=()=>{const w=owner&&ready?wait():[],q=w.reduce((n,x)=>n+(x.add||0),0);return q?`<div class="sheet row sp"><div><h3>तयार प्रश्न: ${q}</h3><p class="mut">${w.length} पेपरमध्ये भर</p></div><button class="go" id="im-all" data-a="imp" ${busy?'disabled':''}>${busy?'टाकत आहे…':q+' प्रश्न टाका'}</button></div>`:w.length?`<div class="sheet row sp"><div><h3>तयार पेपर: ${w.length}</h3><p class="mut">${esc(w[0].n)}${w.length>1?' ते '+esc(w.at(-1).n.split(' ').at(-1)):''}</p></div><button class="go" id="im-all" data-a="imp" ${busy?'disabled':''}>${busy?'टाकत आहे…':w.length>1?'सर्व पेपर टाका':'पेपर टाका'}</button></div>`:''};
 const V={
 home:()=>`<section class="hero">${TORAN}<div class="sun"><div class="logo" role="img" aria-label="स्वराज प्रकाशनगृह, कोल्हापूर यांचा लोगो"></div></div><h1 tabindex="-1">स्वराज प्रकाशनगृह</h1><p>KTS, मिशन आरंभ, BDS, प्रज्ञाशोध, शिष्यवृत्ती, नवोदय आणि सैनिक स्कूल परीक्षांचा सराव</p>${FORT}</section><h2 class="pick">तुमची इयत्ता निवडा</h2><div class="cls">${CLS.map((n,i)=>`<button id="c${i+1}" class="k${i+1}" data-a="cls" data-v="${i+1}"><i class="rd">${KID[i]}</i><b>${n}</b><span>${cnt(np(i+1))}</span></button>`).join('')}</div>${owner?'':'<p class="foot"><button id="ow" data-a="go" data-v="login">मालकासाठी लॉगिन</button></p>'}`,
 cls:()=>`<div class="hd"><div>${top(`इयत्ता ${CLS[S.c-1]}`,'home')}<p>परीक्षा किंवा अभ्यास साहित्य निवडा.</p></div>${KID[S.c-1]}</div><div class="ex big2">${Object.entries(EX).filter(([,x])=>x.c.includes(S.c)).map(([k,x])=>`<button id="e-${k}" class="x-${k}" data-a="ex" data-v="${k}">${ICON[k]}<b>${x.n}</b><span>${cnt(np(S.c,k))}</span></button>`).join('')}<button id="e-lib" class="x-lib" data-a="lib" data-v="lib">${ICON.lib}<b>अभ्यास साहित्य</b><span>PDF, ऑडिओ, व्हिडिओ</span></button></div>`,
@@ -216,12 +217,12 @@ async share(){try{await navigator.share({files:[S.z.file]})}catch{}},
 retry(){note='';refresh()},async logout(){try{localStorage.removeItem('ul')}catch{}await Store.logout()},
 async imp(){if(busy)return;busy=true;const {c,e}=S,w=wait();let n=0;const show=m=>{msg=m;if(S.view=='ex')draw()};
  for(const x of w){show(`पेपर टाकत आहे: ${n+1} / ${w.length}. पान बंद करू नका.`);
-  try{const r=await fetch('papers/'+x.f);if(!r.ok)throw 0;const j=await r.json(),k=pid(c,e,x.p),l=await Store.importPaper(k,subs(e),j);PAP[k]=norm(l);INDEX[k]=Object.fromEntries(subs(e).map(s=>[s,l.filter(q=>q.s==s).length]));Object.assign(IMG,j.img);n++;
+  try{const r=await fetch('papers/'+x.f);if(!r.ok)throw 0;const j=await r.json(),k=pid(c,e,x.p),l=await(x.add?Store.addTo:Store.importPaper)(k,subs(e),j);PAP[k]=norm(l);INDEX[k]=Object.fromEntries(subs(e).map(s=>[s,l.filter(q=>q.s==s).length]));Object.assign(IMG,j.img);n++;
    // जुनी आवृत्ती (जुन्या क्रमांकाखाली) बदललेली नसेल तरच काढा
    if(j.rep){const ok=pid(c,e,j.rep.p),old=await Store.paper(ok),t=q=>JSON.stringify([q.q,q.o,q.a]),m=new Map(j.qs.map(q=>[q.id.split('-')[1],t(q)]));
     if(old.length==j.qs.length&&old.every(q=>q.id.startsWith(j.rep.ids)&&m.get(q.id.split('-')[1])==t(q))){await Store.dropPaper(ok);delete PAP[ok];delete INDEX[ok]}}}
   catch(er){if(er?.code!='exists'){busy=false;show(`${n} पेपर टाकले. ${x.n} टाकता आला नाही. इंटरनेट तपासून पुन्हा बटण दाबा.`+(er?.code=='permission-denied'?' या खात्याला परवानगी नाही.':''));return}}}
- busy=false;show(n+' पेपर टाकले.');refresh()},
+ const q=w.reduce((n,x)=>n+(x.add||0),0);busy=false;show(q?q+' प्रश्न टाकले.':n+' पेपर टाकले.');refresh()},
 img(v){slot=v;$('file').value='';$('file').click()},
 noimg(v){if(v=='q')S.f.qi=null;else S.f.oi[v]=null;draw()},
 add(v){if(S.s!=v||S.f.id)S.f=blank();S.s=v;go('edit')},

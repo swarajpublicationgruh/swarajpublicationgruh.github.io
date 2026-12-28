@@ -36,4 +36,5 @@ delImage:id=>deleteDoc(doc(db,'img',id)),
 save:(pid,subs,q,max)=>change(pid,subs,qs=>{const i=qs.findIndex(x=>x.id==q.id);if(i>=0)qs[i]=q;else{if(qs.filter(x=>x.s==q.s).length>=max)throw{code:'full'};qs.push(q)}return qs}),
 remove:(pid,subs,id)=>change(pid,subs,qs=>qs.filter(x=>x.id!=id)),
 async dropPaper(pid){await updateDoc(doc(db,'meta','index'),{['v.'+pid]:deleteField()});await deleteDoc(doc(db,'papers',pid))},
+addTo:(pid,subs,j)=>change(pid,subs,qs=>[...qs,...j.qs.filter(q=>!qs.some(x=>x.id==q.id))]),
 async importPaper(pid,subs,j){await Promise.all(Object.entries(j.img).map(([id,d])=>setDoc(doc(db,'img',id),{d})));return change(pid,subs,old=>{if(old.length)throw{code:'exists'};return j.qs})}};

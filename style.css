@@ -101,3 +101,4 @@ select,input[type=tel]{display:block;width:100%;font:inherit;color:inherit;backg
 .agree{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-weight:400}.agree input{width:28px;height:28px;margin:0;accent-color:var(--ok)}
 .rs{margin-top:12px;padding:10px 14px;background:var(--soft);border-radius:8px}.rs p+p{margin-top:8px}
 .tl{display:grid;gap:8px;margin-top:12px;max-height:420px;overflow:auto}.tl button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;text-align:start}.tl span{font-weight:400}
+.poster{display:block;width:min(100%,520px);height:auto;margin:16px auto 0;border-radius:18px;box-shadow:0 8px 24px #0004}.pb{justify-content:center;margin-top:14px}

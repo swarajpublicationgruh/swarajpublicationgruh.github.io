@@ -105,6 +105,32 @@ function party(){const c=$('fx'),g=c.getContext('2d');if(matchMedia('(prefers-re
    if(p.k==0){g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}else{g.save();g.translate(p.x,p.y);g.rotate(p.a);if(p.k==1){for(let i=0;i<5;i++){g.rotate(1.2566);g.beginPath();g.ellipse(0,-p.s*.62,p.s*.42,p.s*.62,0,0,7);g.fill()}g.fillStyle=p.c=='#ffc400'?'#ff7a00':'#ffe45c';g.beginPath();g.arc(0,0,p.s*.36,0,7);g.fill()}else g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}}
   g.globalAlpha=1;if(on)raf=requestAnimationFrame(step);else g.clearRect(0,0,W,H)})(t0)}
 function calm(){cancelAnimationFrame(raf);const c=$('fx');c.width=c.width}
+// अभिनंदनाचे पोस्टर: मुलाचे नाव आणि गुण असलेले चित्र (1080 x 1350)
+const pic_=u=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=u});
+async function poster({name,r,m,sub,c}){
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),B='"Baloo 2",Mukta,"Noto Sans Devanagari",sans-serif',M='Mukta,"Noto Sans Devanagari",sans-serif';
+ const word=name+' अभिनंदन गुण 0123456789';await Promise.all([document.fonts.load('800 90px "Baloo 2"',word),document.fonts.load('800 40px Mukta',word),document.fonts.load('600 40px Mukta',word)]).catch(()=>{});
+ const kid=KID[c-1].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" ').replace('class="num"','font-size="40" font-weight="800" font-family="sans-serif"');
+ const [logo,boy]=await Promise.all([pic_('logo.png').catch(()=>null),pic_('data:image/svg+xml,'+encodeURIComponent(kid)).catch(()=>null)]);
+ const p=r/m,[A,D,X]=c==1?['#ff5f9e','#b3124f','#8c0d3c']:['#39b3ff','#1257b8','#0b3f94'];
+ let q=g.createRadialGradient(W/2,560,80,W/2,560,980);q.addColorStop(0,A);q.addColorStop(1,D);g.fillStyle=q;g.fillRect(0,0,W,H);
+ g.fillStyle='#ffffff1c';for(let i=0;i<20;i++){const a=i*Math.PI/10;g.beginPath();g.moveTo(W/2,560);g.arc(W/2,560,1300,a,a+Math.PI/20);g.fill()}
+ const C=['#ffd21f','#fff','#ff7a00','#7ee081','#8fd8ff'];for(let i=0;i<70;i++){const x=(i*397)%W,y=130+(i*613)%(H-260);g.save();g.translate(x,y);g.rotate(i);g.fillStyle=C[i%5];g.globalAlpha=.75;i%3?g.fillRect(-9,-5,18,10):(g.beginPath(),g.arc(0,0,8,0,7),g.fill());g.restore()}
+ for(let k=0;k<5;k++)for(let i=0;i<=14;i++){const t=i/14,x=k*216+t*216,y=16+4*t*(1-t)*52;for(const [z,f] of [[17,i%2?'#ffc400':'#ff7a00'],[7,i%2?'#ff9d00':'#e85d00']]){g.fillStyle=f;g.beginPath();g.arc(x,y,z,0,7);g.fill()}}
+ const txt=(s,x,y,z,f,o={})=>{let n=z;const F=o.f||B;do g.font=`800 ${n}px ${F}`;while(g.measureText(s).width>(o.w||980)&&(n-=2)>24);g.textAlign='center';g.textBaseline='middle';if(o.k){g.lineJoin='round';g.strokeStyle=o.k;g.lineWidth=o.l;g.strokeText(s,x,y)}g.fillStyle=f;g.fillText(s,x,y)};
+ const disc=(x,y,z,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,z,0,7);g.fill()};
+ disc(W/2,188,100,'#ffd21f');disc(W/2,188,90,'#fff');if(logo)g.drawImage(logo,W/2-86,102,172,172);
+ txt('स्वराज प्रकाशनगृह, कोल्हापूर',W/2,322,48,'#fff',{f:M});
+ txt('अभिनंदन!',W/2,474,136,'#ffd21f',{k:X,l:22});
+ g.fillStyle='#ffd21f';g.beginPath();g.roundRect(60,570,960,150,34);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(70,580,940,130,28);g.fill();
+ txt(name,W/2,650,84,X,{w:880});
+ if(boy)g.drawImage(boy,14,735,500,500);
+ const star=(x,y,z,f)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?z*.45:z;g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.closePath();g.fillStyle=f;g.fill();g.strokeStyle=X;g.lineWidth=5;g.lineJoin='round';g.stroke()};
+ const st=p>=.8?3:p>=.5?2:1;[[620,812,50],[770,782,64],[920,812,50]].forEach(([x,y,z],i)=>star(x,y,z,i<st?'#ffd21f':'#ffffff55'));
+ g.fillStyle='#fff';g.beginPath();g.roundRect(540,870,470,215,40);g.fill();txt('मिळालेले गुण',775,915,38,'#5a1220',{f:M});txt(`${r} / ${m}`,775,1008,122,X,{w:430});
+ txt(p>=.9?'अप्रतिम कामगिरी!':p>=.75?'खूप छान!':p>=.5?'छान प्रयत्न!':'सराव सुरू ठेव!',775,1142,58,'#fff',{w:480});
+ g.fillStyle=X;g.fillRect(0,1225,W,H-1225);txt(sub,W/2,1262,38,'#fff',{f:M,w:1000});txt(new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'}),W/2,1313,32,'#ffd21f',{f:M});
+ return new Promise((y,n)=>cv.toBlob(b=>b?y(b):n(),'image/jpeg',.9))}
 
 const brand=()=>S.view=='home'?'':'<div class="brand"><div class="logo"></div>स्वराज प्रकाशनगृह</div>';
 const wait=()=>READY.filter(x=>x.c==S.c&&x.e==S.e&&!num(x.c,x.e,x.p));
@@ -119,7 +145,7 @@ login:()=>top('मालकाचे लॉगिन','home')+`<form class="shee
 edit(){const f=S.f,fl=!f.id&&qs(S.c,S.e,S.p,S.s).length>=sub()[1];return top(`${sub()[0]}: प्रश्न टाका`,'pap')+`<p>${where()}</p>${fl?`<div class="sheet"><p><b>या विषयाचे ${sub()[1]} प्रश्न पूर्ण झाले.</b></p></div>`:`<form class="sheet" id="fm"><div class="row sp"><label for="fq">${f.id?'प्रश्न बदला':'नवीन प्रश्न'}</label>${ib('q')}</div><textarea id="fq">${esc(f.q)}</textarea>${pic('q',f.qi)}<p><b>चार पर्याय</b> <span class="mut">बरोबर उत्तराच्या गोलावर टच करा.</span></p>${L.map((l,i)=>`<div class="o"><input type="radio" name="fa" id="r${i}" value="${i}" ${f.a===i?'checked':''} aria-label="पर्याय ${l} बरोबर आहे"><i>${l}</i><input type="text" id="o${i}" aria-label="पर्याय ${l}" autocomplete="off" value="${esc(f.o[i])}">${ib(i)}${pic(i,f.oi[i])}</div>`).join('')}<p class="msg" id="msg" role="status">${msg}</p><div class="row"><button class="go" id="sv" ${up||busy?'disabled':''}>प्रश्न जतन करा</button>${f.id?'<button type="button" id="cx" data-a="cx">बदल रद्द करा</button>':''}</div></form>`}<div class="sheet" id="ql">${list()}</div>`},
 quiz(){const z=S.z,x=z.qs[z.i],p=z.an[z.i],d=p!=null,ok=p==x.a,last=z.i==z.qs.length-1;return`<h1 tabindex="-1">${z.n}</h1><p>${where()}</p><div class="sheet quiz"><p class="mut">प्रश्न ${z.i+1} / ${z.qs.length}, ${EX[S.e].s[x.s][0]}</p>${ques(x)}${opts(x,p,d)}${d?'':`<div class="row" style="margin-top:16px"><button id="pv" data-a="mv" data-v="${z.i-1}" ${z.i?'':'disabled'}>मागे</button>${last?'':`<button id="nx" data-a="mv" data-v="${z.i+1}">पुढे</button>`}</div>`}</div><div class="sheet"><p>${z.an.filter(a=>a!=null).length} / ${z.qs.length} उत्तरे दिली</p><div class="pal">${z.qs.map((q,i)=>{const n=z.an[i]!=null,g=z.an[i]==q.a;return`<button id="g${i}" data-a="mv" data-v="${i}" class="${n?g?'pr':'pw':''} ${i==z.i?'cur':''}" aria-label="प्रश्न ${i+1}${n?g?', बरोबर':', चुकले':''}">${i+1}</button>`}).join('')}</div><button id="end" data-a="end">पेपर संपवा</button></div>${d?`<div class="fb ${ok?'yes':'no'}" role="status"><div class="fk">${(ok?KID:SADKID)[S.c-1]}</div><div><b>${ok?'अभिनंदन! '+['शाब्बास!','खूप छान!','एकदम बरोबर!'][z.i%3]:'अरेरे! चुकलं.'}</b><p>${ok?'तुझे उत्तर बरोबर आहे.':`बरोबर उत्तर: ${L[x.a]}) ${esc(x.o[x.a])}`}</p><button class="go" id="nq" data-a="${last?'end':'mv'}" data-v="${z.i+1}">${last?'निकाल पाहा':'पुढचा प्रश्न'}</button></div></div>`:''}`},
 res(){const z=S.z,ok=i=>z.an[i]==z.qs[i].a,by={};z.qs.forEach((x,i)=>{const b=by[x.s]??=[0,0];b[1]++;if(ok(i))b[0]++});const n=z.qs.filter((_,i)=>ok(i)).length,k=z.an.filter(a=>a==null).length;
- return top('निकाल','pap')+`<p>${z.n}, ${where()}</p><div class="sheet"><p class="big">${n} / ${z.qs.length}</p><p>${n} बरोबर, ${z.qs.length-n-k} चुकले, ${k} सोडले</p>${Object.keys(by).length>1?Object.entries(by).map(([s,b])=>`<p><b>${EX[S.e].s[s][0]}:</b> ${b[0]} / ${b[1]}</p>`).join(''):''}<button class="go" id="ag" data-a="solve" data-v="${z.k}" style="margin-top:14px">पुन्हा सोडवा</button></div>${z.qs.map((x,i)=>`<div class="sheet"><p class="mut">प्रश्न ${i+1}, ${EX[S.e].s[x.s][0]}${z.an[i]==null?', उत्तर दिले नाही':''}</p>${ques(x)}${opts(x,z.an[i],1)}</div>`).join('')}`}};
+ return top('निकाल','pap')+`<p>${z.n}, ${where()}</p>${pview()}<div class="sheet"><p class="big">${n} / ${z.qs.length}</p><p>${n} बरोबर, ${z.qs.length-n-k} चुकले, ${k} सोडले</p>${Object.keys(by).length>1?Object.entries(by).map(([s,b])=>`<p><b>${EX[S.e].s[s][0]}:</b> ${b[0]} / ${b[1]}</p>`).join(''):''}<button class="go" id="ag" data-a="solve" data-v="${z.k}" style="margin-top:14px">पुन्हा सोडवा</button></div>${z.qs.map((x,i)=>`<div class="sheet"><p class="mut">प्रश्न ${i+1}, ${EX[S.e].s[x.s][0]}${z.an[i]==null?', उत्तर दिले नाही':''}</p>${ques(x)}${opts(x,z.an[i],1)}</div>`).join('')}`}};
 const ques=x=>(x.q?`<p class="q">${esc(x.q)}</p>`:'')+im(x.qi,'qi','प्रश्नाचे चित्र');
 const opts=(x,p,d)=>x.o.map((o,i)=>{const r=d&&i==x.a,w=d&&i==p&&!r;return`<button class="opt ${r?'right':w?'wrong':!d&&i===p?'on':''}" ${d?'disabled':`id="p${i}" data-a="ans" data-v="${i}" aria-pressed="${i===p}"`}><span class="b">${L[i]}</span><span>${esc(o)}${im(x.oi[i],'oi','पर्याय '+L[i])}</span>${r?'<span class="tag">बरोबर</span>':w?'<span class="tag">तुमचे उत्तर</span>':''}</button>`}).join('');
 function draw(t){if(S.view=='users'&&!owner)S.view='home';if(S.view=='edit'&&!owner)S.view='pap';const f=document.activeElement?.id;document.body.className=S.view=="home"?"home":"in k"+S.c+(S.view=="quiz"&&S.z.an[S.z.i]!=null?" fbon":"");app.innerHTML=`<div id="bar">${bar()}</div>`+brand()+V[S.view]();hydrate();
@@ -148,6 +174,7 @@ uall(){const w=USERS.filter(x=>x.ok===false&&(!tf||(x.tc||'-')==tf)),n=w.length;
 async ures(u){if(RES[u]){delete RES[u];return uview()}RES[u]='…';uview();try{RES[u]=await Store.resultsOf(u)}catch{delete RES[u];say('निकाल उघडता आले नाहीत. इंटरनेट तपासा.')}uview()},
 async chk(){$('ck').disabled=true;say('तपासत आहे…');await open();if(locked()&&$('ck'))say('अजून परवानगी मिळालेली नाही.')},
 redo(){DR={...ME};ME=null;draw()},
+async share(){try{await navigator.share({files:[S.z.file]})}catch{}},
 retry(){note='';refresh()},async logout(){try{localStorage.removeItem('ul')}catch{}await Store.logout()},
 async imp(){if(busy)return;busy=true;const {c,e}=S,w=wait();let n=0;const show=m=>{msg=m;if(S.view=='ex')draw()};
  for(const x of w){show(`पेपर टाकत आहे: ${n+1} / ${w.length}. पान बंद करू नका.`);
@@ -160,7 +187,7 @@ async imp(){if(busy)return;busy=true;const {c,e}=S,w=wait();let n=0;const show=m
 img(v){slot=v;$('file').value='';$('file').click()},
 noimg(v){if(v=='q')S.f.qi=null;else S.f.oi[v]=null;draw()},
 add(v){if(S.s!=v||S.f.id)S.f=blank();S.s=v;go('edit')},
-solve(v){const q=(v=='all'?subs():[v]).flatMap(k=>mix(qs(S.c,S.e,S.p,k)));if(!q.length)return;S.z={k:v,n:v=='all'?'पूर्ण पेपर':EX[S.e].s[v][0],qs:q,i:0,an:q.map(()=>null)};go('quiz')},
+solve(v){calm();if(S.z?.ps?.startsWith('blob:'))URL.revokeObjectURL(S.z.ps);const q=(v=='all'?subs():[v]).flatMap(k=>mix(qs(S.c,S.e,S.p,k)));if(!q.length)return;S.z={k:v,n:v=='all'?'पूर्ण पेपर':EX[S.e].s[v][0],qs:q,i:0,an:q.map(()=>null)};go('quiz')},
 ans(v){const z=S.z;if(z.an[z.i]!=null)return;z.an[z.i]=+v;const ok=z.an[z.i]==z.qs[z.i].a;draw();$('nq').focus({preventScroll:true});app.querySelector('.fb').classList.add('new');sound(ok);if(ok)party()},
 mv(v){calm();S.z.i=+v;draw();app.querySelector('.quiz').scrollIntoView({block:'start'})},
 end(){calm();const k=S.z.an.filter(a=>a==null).length;if(!k)return finish();conf('पेपर संपवायचा का?',`${k} प्रश्नांची उत्तरे दिलेली नाहीत.`,'संपवा',finish)},
@@ -184,7 +211,12 @@ let sending=0;
 async function flush(){if(sending||owner)return;sending=1;try{for(let q=qget();q.length;q=qget()){try{await Store.addResult(q[0].id,q[0].v)}catch(x){if(!['permission-denied','nouser'].includes(x?.code))break}qset(qget().filter(y=>y.id!=q[0].id))}}finally{sending=0}}
 addEventListener('online',flush);
 function record(){const z=S.z,b={};let r=0,x=0;if(z.sent||owner)return;z.sent=1;z.qs.forEach((q,i)=>{const y=b[q.s]??=[0,0];y[1]++;if(z.an[i]==null)x++;else if(z.an[i]==q.a){y[0]++;r++}});if(x==z.qs.length)return;qset([...qget(),{id:Store.newId(),v:{p:pid(),k:z.k,r,m:z.qs.length,x,b}}]);flush()}
-const finish=()=>{record();go('res')};
+const kidName=async()=>{if(owner)return'विद्यार्थ्याचे नाव';if(ME?.n)return ME.n;try{ME=await Store.me()}catch{}return ME?.n||''};
+async function finish(){record();const z=S.z,right=z.qs.filter((q,i)=>z.an[i]==q.a).length,any=z.an.some(a=>a!=null),sub=`${EX[S.e].n}, पेपर ${no(S.p)}, ${z.n}`,c=S.c;z.ps=any?'…':'';go('res');if(!any)return;
+ try{z.file=new File([await poster({name:await kidName()||'शाब्बास!',r:right,m:z.qs.length,sub,c})],'abhinandan.jpg',{type:'image/jpeg'});z.ps=URL.createObjectURL(z.file)}catch{z.ps=''}
+ if(S.view=='res'&&S.z==z){$('ps').outerHTML=pview();if(z.ps){sound(true);party()}}}
+const canSend=f=>{try{return!!navigator.canShare?.({files:[f]})}catch{return false}};
+const pview=()=>{const z=S.z;return`<div id="ps">${z.ps=='…'?'<div class="sheet"><p>तुमचे पोस्टर तयार होत आहे…</p></div>':z.ps?`<img class="poster" src="${z.ps}" alt="अभिनंदन पोस्टर"><div class="row pb">${canSend(z.file)?'<button class="go" id="sh" data-a="share">पोस्टर शेअर करा</button>':''}<a class="btn" id="dl" href="${z.ps}" download="abhinandan.jpg">फोटो सेव्ह करा</a></div>`:''}</div>`};
 function conf(t,p,y,fn){$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=y;ask=fn;$('dlg').showModal()}
 $('dy').onclick=()=>{$('dlg').close();ask()};$('dn').onclick=()=>$('dlg').close();
 // मोबाईलचे मोठे फोटो पाठवण्याआधी लहान केले जातात

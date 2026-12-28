@@ -104,3 +104,4 @@ select,input[type=tel]{display:block;width:100%;font:inherit;color:inherit;backg
 .poster{display:block;width:min(100%,520px);height:auto;margin:16px auto 0;border-radius:18px;box-shadow:0 8px 24px #0004}.pb{justify-content:center;margin-top:14px}
 #nm{margin:4px 0 14px}.ct p{margin:4px 0 12px}.wab{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:8px 20px;border-radius:30px;background:#0b7a4b;color:#fff;font-weight:800;font-size:21px;text-decoration:none}
 .ad{display:block;margin:0 0 16px}.ad img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px #0003}
+.ctab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.ctab button{display:grid;gap:2px;padding:10px 6px;text-align:center}.ctab b{font-size:20px}.ctab span{font-weight:400;font-size:15px}.ctab [aria-pressed=true],.ctab [aria-pressed=true]:hover{background:#3a0d18;color:#fff}

@@ -26,7 +26,7 @@ async addResult(id,v){await au.authStateReady();const u=au.currentUser;if(!u||!u
 async usersSince(after,cb){const c=collection(db,'users'),out=[];let last;for(;;){const s=await getDocs(query(c,orderBy('t'),...(last?[startAfter(last)]:after?[where('t','>=',Timestamp.fromMillis(after))]:[]),limit(500)));out.push(...s.docs.map(row));cb?.(out.length);if(s.size<500)return out;last=s.docs.at(-1)}},
 count:async ok=>(await getCount(query(collection(db,'users'),where('ok','==',ok)))).data().count,
 async allowAll(ids,cb){for(let i=0;i<ids.length;i+=400){const b=writeBatch(db),p=ids.slice(i,i+400);p.forEach(u=>b.update(doc(db,'users',u),{ok:true}));await b.commit();cb(p)}},
-recent:()=>rows(query(collection(db,'results'),orderBy('t','desc'),limit(30))),
+recent:()=>rows(query(collection(db,'results'),orderBy('t','desc'),limit(60))),
 resultsOf:async u=>(await rows(query(collection(db,'results'),where('u','==',u)))).sort((x,y)=>y.t-x.t),
 allow:(u,ok)=>updateDoc(doc(db,'users',u),{ok}),
 async delUser(u){for(const r of await rows(query(collection(db,'results'),where('u','==',u))))await deleteDoc(doc(db,'results',r.id));await deleteDoc(doc(db,'users',u))},

@@ -1,7 +1,7 @@
-// अभिनंदनाचे पोस्टर: मुलाचे नाव आणि गुण असलेले चित्र (1080 x 1350)
+// अभिनंदनाचे पोस्टर: मुलाचे नाव आणि गुण असलेले चित्र (1080 x 1460)
 const pic_=u=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=u});
 async function poster({name,r,m,sub,c}){
- const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),B='"Baloo 2",Mukta,"Noto Sans Devanagari",sans-serif',M='Mukta,"Noto Sans Devanagari",sans-serif';
+ const W=1080,H=1460,U=110,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),B='"Baloo 2",Mukta,"Noto Sans Devanagari",sans-serif',M='Mukta,"Noto Sans Devanagari",sans-serif';
  const word=name+' अभिनंदन गुण 0123456789';await Promise.all([document.fonts.load('800 90px "Baloo 2"',word),document.fonts.load('800 40px Mukta',word),document.fonts.load('600 40px Mukta',word)]).catch(()=>{});
  const kid=KID[c-1].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" ').replace('class="num"','font-size="40" font-weight="800" font-family="sans-serif"');
  const [logo,boy]=await Promise.all([pic_('logo.png').catch(()=>null),pic_('data:image/svg+xml,'+encodeURIComponent(kid)).catch(()=>null)]);
@@ -12,7 +12,7 @@ async function poster({name,r,m,sub,c}){
  for(let k=0;k<5;k++)for(let i=0;i<=14;i++){const t=i/14,x=k*216+t*216,y=16+4*t*(1-t)*52;for(const [z,f] of [[17,i%2?'#ffc400':'#ff7a00'],[7,i%2?'#ff9d00':'#e85d00']]){g.fillStyle=f;g.beginPath();g.arc(x,y,z,0,7);g.fill()}}
  const txt=(s,x,y,z,f,o={})=>{let n=z;const F=o.f||B;do g.font=`800 ${n}px ${F}`;while(g.measureText(s).width>(o.w||980)&&(n-=2)>24);g.textAlign='center';g.textBaseline='middle';if(o.k){g.lineJoin='round';g.strokeStyle=o.k;g.lineWidth=o.l;g.strokeText(s,x,y)}g.fillStyle=f;g.fillText(s,x,y)};
  const disc=(x,y,z,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,z,0,7);g.fill()};
- disc(W/2,188,100,'#ffd21f');disc(W/2,188,90,'#fff');if(logo)g.drawImage(logo,W/2-86,102,172,172);
+ disc(W/2,240,152,'#ffd21f');disc(W/2,240,141,'#fff');if(logo)g.drawImage(logo,W/2-136,104,272,272);g.translate(0,U);
  txt('स्वराज प्रकाशनगृह, कोल्हापूर',W/2,322,48,'#fff',{f:M});
  txt('अभिनंदन!',W/2,474,136,'#ffd21f',{k:X,l:22});
  g.fillStyle='#ffd21f';g.beginPath();g.roundRect(60,570,960,150,34);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(70,580,940,130,28);g.fill();
@@ -22,5 +22,5 @@ async function poster({name,r,m,sub,c}){
  const st=p>=.8?3:p>=.5?2:1;[[620,812,50],[770,782,64],[920,812,50]].forEach(([x,y,z],i)=>star(x,y,z,i<st?'#ffd21f':'#ffffff55'));
  g.fillStyle='#fff';g.beginPath();g.roundRect(540,870,470,215,40);g.fill();txt('मिळालेले गुण',775,915,38,'#5a1220',{f:M});txt(`${r} / ${m}`,775,1008,122,X,{w:430});
  txt(p>=.9?'अप्रतिम कामगिरी!':p>=.75?'खूप छान!':p>=.5?'छान प्रयत्न!':'सराव सुरू ठेव!',775,1142,58,'#fff',{w:480});
- g.fillStyle=X;g.fillRect(0,1225,W,H-1225);txt(sub,W/2,1262,38,'#fff',{f:M,w:1000});txt(new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'}),W/2,1313,32,'#ffd21f',{f:M});
+ g.fillStyle=X;g.fillRect(0,1225,W,H-U-1225);txt(sub,W/2,1262,38,'#fff',{f:M,w:1000});txt(new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'}),W/2,1313,32,'#ffd21f',{f:M});
  return new Promise((y,n)=>cv.toBlob(b=>b?y(b):n(),'image/jpeg',.9))}

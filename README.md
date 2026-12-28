@@ -6,5 +6,5 @@
 - `src/` मधला कोड बदलल्यावर `npm install && npm run build` चालवा.
 - `config.js`: Firebase प्रकल्पाची माहिती.
 - `firestore.rules`: Firebase मध्ये टाकताना `OWNER_EMAIL` च्या जागी मालकाचा ईमेल लिहा.
-- `papers/`: तयार पेपर (मालक लॉगिन करून एका बटणाने टाकतो).
+- पेपर Firestore मध्ये आहेत. मालकाने परवानगी दिलेल्या विद्यार्थ्यांनाच ते उघडतात (`firestore.rules`).
 - रंगीत चित्रे: Google Noto Emoji (Apache License 2.0).

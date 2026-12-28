@@ -1,19 +1,31 @@
 // Firebase: प्रश्न Firestore मध्ये, लॉगिन Authentication मध्ये.
+// users/{ओळख} = {n: नाव, c: इयत्ता, mo: मोबाईल, sc: शाळा, vi: गाव, ok: परवानगी, t: वेळ}
+// results/{id} = {u: ओळख, p: पेपर, k: विषय, r: बरोबर, m: एकूण, x: सोडलेले, b: विषयवार गुण, t: वेळ}
 // papers/{इयत्ता_परीक्षा_पेपर} = {qs:[...]}, meta/index = प्रश्नसंख्या, img/{id} = {d: चित्र}
 import {initializeApp} from 'firebase/app';
-import {initializeAuth,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,deleteField,updateDoc,runTransaction,connectFirestoreEmulator} from 'firebase/firestore/lite';
+import {initializeAuth,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,signInAnonymously,signOut,connectAuthEmulator} from 'firebase/auth';
+import {getFirestore,doc,getDoc,getDocs,collection,query,where,orderBy,limit,serverTimestamp,setDoc,deleteDoc,deleteField,updateDoc,runTransaction,connectFirestoreEmulator} from 'firebase/firestore/lite';
 let db,au;
 const cnt=(qs,subs)=>Object.fromEntries(subs.map(s=>[s,qs.filter(x=>x.s==s).length]));
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function change(pid,subs,fn){return runTransaction(db,async tx=>{const r=doc(db,'papers',pid),s=await tx.get(r),qs=fn(s.exists()?s.data().qs:[]);tx.set(r,{qs});tx.set(doc(db,'meta','index'),{v:{[pid]:cnt(qs,subs)}},{merge:true});return qs})}
+const rows=async q=>(await getDocs(q)).docs.map(d=>{const v=d.data();return{...v,id:d.id,t:v.t?.toMillis?.()||0}});
 window.Store={newId,
 init(cfg){const a=initializeApp(cfg);db=getFirestore(a);au=initializeAuth(a,{persistence:[browserLocalPersistence,inMemoryPersistence]});
  if(cfg.emulator){connectFirestoreEmulator(db,'127.0.0.1',8080);connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true})}},
-onUser:cb=>onAuthStateChanged(au,u=>cb(!!u)),
+onUser:cb=>onAuthStateChanged(au,u=>cb(!!u&&!u.isAnonymous)),
 login:(e,p)=>signInWithEmailAndPassword(au,e,p),logout:()=>signOut(au),
 async index(){const s=await getDoc(doc(db,'meta','index'));return s.exists()?s.data().v||{}:{}},
 async paper(pid){const s=await getDoc(doc(db,'papers',pid));return s.exists()?s.data().qs:[]},
+async me(){await au.authStateReady();const u=au.currentUser;if(!u)return null;const s=await getDoc(doc(db,'users',u.uid));return s.exists()?s.data():null},
+async register(v){await au.authStateReady();const u=au.currentUser||(await signInAnonymously(au)).user;await setDoc(doc(db,'users',u.uid),{...v,ok:false,t:serverTimestamp()})},
+async addResult(id,v){await au.authStateReady();const u=au.currentUser;if(!u||!u.isAnonymous)throw{code:'nouser'};await setDoc(doc(db,'results',id),{...v,u:u.uid,t:serverTimestamp()})},
+async users(){const c=collection(db,'users'),[a,b]=await Promise.all([rows(query(c,where('ok','==',false))),rows(query(c,orderBy('t','desc'),limit(500)))]);return[...new Map([...b,...a].map(x=>[x.id,x])).values()].sort((x,y)=>y.t-x.t)},
+pending:async()=>(await getDocs(query(collection(db,'users'),where('ok','==',false)))).size,
+recent:()=>rows(query(collection(db,'results'),orderBy('t','desc'),limit(30))),
+resultsOf:async u=>(await rows(query(collection(db,'results'),where('u','==',u)))).sort((x,y)=>y.t-x.t),
+allow:(u,ok)=>updateDoc(doc(db,'users',u),{ok}),
+async delUser(u){for(const r of await rows(query(collection(db,'results'),where('u','==',u))))await deleteDoc(doc(db,'results',r.id));await deleteDoc(doc(db,'users',u))},
 async image(id){const s=await getDoc(doc(db,'img',id));return s.exists()?s.data().d:''},
 async putImage(d,id=newId()){await setDoc(doc(db,'img',id),{d});return id},
 delImage:id=>deleteDoc(doc(db,'img',id)),

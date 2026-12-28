@@ -116,3 +116,7 @@ body.k5{--rose:light-dark(#ffc799,#4f260c)}body.k6{--rose:light-dark(#97e6e1,#0d
 @media(min-width:1000px){.cls{grid-template-columns:repeat(4,minmax(0,250px))}.cls b{font-size:48px}}
 @media(max-width:999px){.cls button:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}}
 .big2 .x-uch,.big2 .x-uch:hover:enabled{background:#9b1c1c}
+.big2 .x-itr,.big2 .x-itr:hover:enabled{background:#1550b8}.big2 .x-lib,.big2 .x-lib:hover:enabled{background:#6b2a8c}.big2 .x-pdf,.big2 .x-pdf:hover:enabled{background:#a33c00}.big2 .x-aud,.big2 .x-aud:hover:enabled{background:#0b7a4b}.big2 .x-vid,.big2 .x-vid:hover:enabled{background:#1550b8}
+@media(min-width:700px){.big2.l3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pl{display:block;width:100%;border:0;border-radius:8px;margin-top:10px;background:#000;aspect-ratio:16/9}.pl.aud{aspect-ratio:auto;height:170px}
+#lf label{display:block;margin-top:12px}#lf .mut{margin-top:8px}

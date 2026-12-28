@@ -30,7 +30,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n', 'c', 'mo', 'sc', 'vi', 'ok', 't'])
         && request.resource.data.ok == false
         && request.resource.data.t == request.time
-        && request.resource.data.c in [1, 2]
+        && request.resource.data.c in [1, 2, 3, 4]
         && request.resource.data.mo.matches('[6-9][0-9]{9}')
         && text(request.resource.data.n, 80)
         && text(request.resource.data.sc, 80)
@@ -41,13 +41,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['u', 'p', 'k', 'r', 'm', 'x', 'b', 't'])
         && request.resource.data.u == request.auth.uid
         && request.resource.data.t == request.time
-        && request.resource.data.p.matches('[12]_(kts|bds)_[0-9]{1,4}')
+        && request.resource.data.p.matches('([12]_(kts|bds)|3_pra|4_shi)_[0-9]{1,4}')
         && request.resource.data.k in ['all', 'mar', 'mat', 'eng', 'bud', 'sci']
         && request.resource.data.r is int && request.resource.data.m is int && request.resource.data.x is int
         && request.resource.data.r >= 0 && request.resource.data.x >= 0
         && request.resource.data.r + request.resource.data.x <= request.resource.data.m
-        && request.resource.data.m <= 50
-        && request.resource.data.b is map && request.resource.data.b.size() <= 3;
+        && request.resource.data.m <= 200
+        && request.resource.data.b is map && request.resource.data.b.size() <= 4;
     }
   }
 }

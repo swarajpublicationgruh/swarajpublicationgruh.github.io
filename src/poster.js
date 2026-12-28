@@ -5,7 +5,7 @@ async function poster({name,r,m,sub,c}){
  const word=name+' अभिनंदन गुण 0123456789';await Promise.all([document.fonts.load('800 90px "Baloo 2"',word),document.fonts.load('800 40px Mukta',word),document.fonts.load('600 40px Mukta',word)]).catch(()=>{});
  const kid=KID[c-1].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" ').replace('class="num"','font-size="40" font-weight="800" font-family="sans-serif"');
  const [logo,boy]=await Promise.all([pic_('logo.png').catch(()=>null),pic_('data:image/svg+xml,'+encodeURIComponent(kid)).catch(()=>null)]);
- const p=r/m,[A,D,X]=c==1?['#ff5f9e','#b3124f','#8c0d3c']:['#39b3ff','#1257b8','#0b3f94'];
+ const p=r/m,[A,D,X]=[['#ff5f9e','#b3124f','#8c0d3c'],['#39b3ff','#1257b8','#0b3f94'],['#35c67a','#0b7a4b','#07502f'],['#a878ff','#5b21b6','#3f1482']][c-1];
  let q=g.createRadialGradient(W/2,560,80,W/2,560,980);q.addColorStop(0,A);q.addColorStop(1,D);g.fillStyle=q;g.fillRect(0,0,W,H);
  g.fillStyle='#ffffff1c';for(let i=0;i<20;i++){const a=i*Math.PI/10;g.beginPath();g.moveTo(W/2,560);g.arc(W/2,560,1300,a,a+Math.PI/20);g.fill()}
  const C=['#ffd21f','#fff','#ff7a00','#7ee081','#8fd8ff'];for(let i=0;i<70;i++){const x=(i*397)%W,y=130+(i*613)%(H-260);g.save();g.translate(x,y);g.rotate(i);g.fillStyle=C[i%5];g.globalAlpha=.75;i%3?g.fillRect(-9,-5,18,10):(g.beginPath(),g.arc(0,0,8,0,7),g.fill());g.restore()}

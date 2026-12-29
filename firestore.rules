@@ -8,6 +8,9 @@ service cloud.firestore {
       return request.auth != null
         && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.ok == true;
     }
+    function myClass() {
+      return string(get(/databases/$(db)/documents/users/$(request.auth.uid)).data.c);
+    }
     function text(v, n) {
       return v is string && v.size() > 0 && v.size() <= n;
     }
@@ -21,7 +24,7 @@ service cloud.firestore {
       allow get: if true;
     }
     match /papers/{id} {
-      allow get: if approved();
+      allow get: if approved() && id.split('_')[0] == myClass();
     }
     match /users/{id} {
       allow get: if request.auth != null && request.auth.uid == id;

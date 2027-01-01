@@ -12,6 +12,7 @@ async function change(pid,subs,fn){return runTransaction(db,async tx=>{const r=d
 // शिक्षक कोड शाळेच्या नावासोबत साठवतो ("शाळा [शिक्षक Bhong 25]"), म्हणून firestore.rules बदलावे लागत नाहीत
 const split=v=>{const m=/^(.*) \[शिक्षक ([^\[\]]{1,20})\]$/.exec(v.sc||'');return m?{...v,sc:m[1],tc:m[2]}:v},join=({tc,...v})=>tc?{...v,sc:`${v.sc} [शिक्षक ${tc}]`}:v;
 const row=d=>{const v=split(d.data());return{...v,id:d.id,t:v.t?.toMillis?.()||0}},rows=async q=>(await getDocs(q)).docs.map(row);
+const since=col=>async(after,cb)=>{const c=collection(db,col),out=[];let last;for(;;){const s=await getDocs(query(c,orderBy('t'),...(last?[startAfter(last)]:after?[where('t','>=',Timestamp.fromMillis(after))]:[]),limit(500)));out.push(...s.docs.map(row));cb?.(out.length);if(s.size<500)return out;last=s.docs.at(-1)}};
 window.Store={newId,
 init(cfg){const a=initializeApp(cfg);db=getFirestore(a);au=initializeAuth(a,{persistence:[browserLocalPersistence,inMemoryPersistence]});
  if(cfg.emulator){connectFirestoreEmulator(db,'127.0.0.1',8080);connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true})}},
@@ -23,7 +24,7 @@ async me(){await au.authStateReady();const u=au.currentUser;if(!u)return null;co
 async register(v){await au.authStateReady();const u=au.currentUser||(await signInAnonymously(au)).user;await setDoc(doc(db,'users',u.uid),{...join(v),ok:false,t:serverTimestamp()})},
 async addResult(id,v){await au.authStateReady();const u=au.currentUser;if(!u||!u.isAnonymous)throw{code:'nouser'};await setDoc(doc(db,'results',id),{...v,u:u.uid,t:serverTimestamp()})},
 // after पासून पुढच्या नोंदणी (जुन्या मालकाच्या मोबाईलवर साठवलेल्या असतात, म्हणून पुन्हा वाचत नाही)
-async usersSince(after,cb){const c=collection(db,'users'),out=[];let last;for(;;){const s=await getDocs(query(c,orderBy('t'),...(last?[startAfter(last)]:after?[where('t','>=',Timestamp.fromMillis(after))]:[]),limit(500)));out.push(...s.docs.map(row));cb?.(out.length);if(s.size<500)return out;last=s.docs.at(-1)}},
+usersSince:(...a)=>since('users')(...a),resultsSince:(...a)=>since('results')(...a),
 count:async ok=>(await getCount(query(collection(db,'users'),where('ok','==',ok)))).data().count,
 async allowAll(ids,cb){for(let i=0;i<ids.length;i+=400){const b=writeBatch(db),p=ids.slice(i,i+400);p.forEach(u=>b.update(doc(db,'users',u),{ok:true}));await b.commit();cb(p)}},
 recent:()=>rows(query(collection(db,'results'),orderBy('t','desc'),limit(60))),
